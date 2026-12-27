@@ -48,6 +48,11 @@ export default function LoginPage() {
         </Button>
       </form>
       <p className="mt-6">
+        <Link href="/lupa-kata-laluan" className={LINK}>
+          Lupa kata laluan?
+        </Link>
+      </p>
+      <p className="mt-3">
         Belum ada akaun?{" "}
         <Link href="/daftar" className={LINK}>
           Daftar

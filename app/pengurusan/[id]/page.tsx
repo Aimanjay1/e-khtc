@@ -21,7 +21,7 @@ export default function MemberPage() {
       <Link href="/pengurusan" className={`${LINK} mb-4 inline-block`}>
         Kembali ke senarai ahli
       </Link>
-      {profile ? <ProfileDetails profile={profile} /> : <Sheet title="Profil ini tidak dijumpai" />}
+      {profile ? <ProfileDetails profile={profile} staff /> : <Sheet title="Profil ini tidak dijumpai" />}
     </>
   );
 }

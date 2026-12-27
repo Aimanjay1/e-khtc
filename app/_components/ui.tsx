@@ -4,6 +4,7 @@ export const BUTTON =
   "inline-flex min-h-12 cursor-pointer items-center justify-center rounded bg-brand px-6 py-3 font-bold text-white hover:bg-brand-dark disabled:cursor-wait disabled:opacity-60";
 export const BUTTON_SECONDARY =
   "inline-flex min-h-12 cursor-pointer items-center justify-center rounded border border-field px-6 py-3 font-bold text-brand hover:border-brand";
+export const BUTTON_TEXT = "cursor-pointer py-2 text-sm underline underline-offset-4";
 export const LINK = "font-bold text-brand underline underline-offset-4 hover:text-brand-dark";
 export const INPUT =
   "min-h-12 w-full rounded border border-field bg-white px-3 py-2 text-base text-ink aria-invalid:border-2 aria-invalid:border-sulit";
@@ -43,11 +44,22 @@ export function Sheet({
 }
 
 // One part of the form or profile: title on the left, contents on the right.
-export function SheetSection({ title, children }: { title: string; children: ReactNode }) {
+export function SheetSection({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="mt-8 grid gap-5 border-t border-rule pt-6 md:grid-cols-[11rem_1fr] md:gap-8">
-      <h2 className="text-lg font-bold">{title}</h2>
-      {children}
+      <div>
+        <h2 className="text-lg font-bold">{title}</h2>
+        {hint && <p className="mt-1 text-sm text-ink-muted">{hint}</p>}
+      </div>
+      <div className="min-w-0">{children}</div>
     </section>
   );
 }
@@ -66,6 +78,28 @@ export function TextInput({
   );
 }
 
+export function SelectInput({
+  label,
+  name,
+  options,
+}: {
+  label: string;
+  name: string;
+  options: string[];
+}) {
+  return (
+    <label className="block font-bold">
+      {label}
+      <select name={name} required className={`${INPUT} mt-1 font-normal`}>
+        <option value="">Pilih</option>
+        {options.map((option) => (
+          <option key={option}>{option}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function Message({ kind, children }: { kind: "error" | "info"; children: ReactNode }) {
   return (
     <p
@@ -74,6 +108,18 @@ export function Message({ kind, children }: { kind: "error" | "info"; children: 
     >
       {children}
     </p>
+  );
+}
+
+const BADGE_COLOURS = { ok: "text-ok", wait: "text-wait", alert: "text-sulit" };
+
+export function Badge({ kind, children }: { kind: keyof typeof BADGE_COLOURS; children: ReactNode }) {
+  return (
+    <span
+      className={`inline-block rounded border border-current px-2 text-sm font-bold whitespace-nowrap ${BADGE_COLOURS[kind]}`}
+    >
+      {children}
+    </span>
   );
 }
 
