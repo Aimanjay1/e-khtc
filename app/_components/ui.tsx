@@ -9,6 +9,8 @@ export const LINK = "font-bold text-brand underline underline-offset-4 hover:tex
 export const INPUT =
   "min-h-12 w-full rounded border border-field bg-white px-3 py-2 text-base text-ink aria-invalid:border-2 aria-invalid:border-sulit";
 
+// Forms use method="post" so that, if one is sent before the page has finished
+// loading, passwords and IC numbers do not end up in the address bar.
 export function Button(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button {...props} className={BUTTON} />;
 }

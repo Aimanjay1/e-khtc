@@ -48,7 +48,7 @@ export default function NewPasswordPage() {
 
   return (
     <Sheet narrow title="Kata laluan baharu" intro={user.email}>
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form method="post" onSubmit={handleSubmit} className="mt-6 space-y-5">
         <TextInput
           label="Kata laluan baharu"
           hint={`Sekurang-kurangnya ${MIN_PASSWORD_LENGTH} aksara`}

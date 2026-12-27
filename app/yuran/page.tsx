@@ -59,7 +59,7 @@ function ChargeForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form method="post" onSubmit={handleSubmit} className="space-y-5">
       <fieldset disabled={charge !== null} className="grid items-end gap-x-6 gap-y-5 sm:grid-cols-2">
         <TextInput
           label="Nama yuran"

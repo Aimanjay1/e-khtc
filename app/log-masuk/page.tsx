@@ -33,7 +33,7 @@ export default function LoginPage() {
 
   return (
     <Sheet narrow title="Log masuk">
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form method="post" onSubmit={handleSubmit} className="mt-6 space-y-5">
         <TextInput label="E-mel" name="email" type="email" autoComplete="email" required />
         <TextInput
           label="Kata laluan"

@@ -442,7 +442,7 @@ function AddForm({
     );
   }
   return (
-    <form onSubmit={handleSubmit} className="mb-6 border border-rule p-5">
+    <form method="post" onSubmit={handleSubmit} className="mb-6 border border-rule p-5">
       <div className="grid items-end gap-x-6 gap-y-5 sm:grid-cols-2">{children}</div>
       {error && (
         <div className="mt-5">

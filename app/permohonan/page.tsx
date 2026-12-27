@@ -128,7 +128,7 @@ function ApplicationForm({
           : "Semua ruangan wajib diisi. Profil anda diwujudkan sebaik sahaja borang yang lengkap dihantar."
       }
     >
-      <form onSubmit={handleSubmit} noValidate>
+      <form method="post" onSubmit={handleSubmit} noValidate>
         {SECTIONS.map((section) => (
           <SheetSection key={section.title} title={section.title} hint={section.hint}>
             <div className="grid items-end gap-x-6 gap-y-5 sm:grid-cols-2">

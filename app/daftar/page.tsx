@@ -57,7 +57,7 @@ export default function RegisterPage() {
 
   return (
     <Sheet narrow title="Daftar akaun" intro="Selepas ini, anda akan mengisi borang permohonan ahli.">
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form method="post" onSubmit={handleSubmit} className="mt-6 space-y-5">
         <TextInput label="E-mel" name="email" type="email" autoComplete="email" required />
         <TextInput
           label="Kata laluan"

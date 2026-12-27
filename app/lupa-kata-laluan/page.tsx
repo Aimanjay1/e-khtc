@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
       title="Lupa kata laluan"
       intro="Kami akan menghantar pautan untuk menetapkan kata laluan baharu."
     >
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form method="post" onSubmit={handleSubmit} className="mt-6 space-y-5">
         <TextInput label="E-mel" name="email" type="email" autoComplete="email" required />
         {error && <Message kind="error">{error}</Message>}
         <Button type="submit" disabled={busy}>
