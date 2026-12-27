@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* The look follows a printed Malaysian "borang": a white sheet, green rules,
+   and the red SULIT mark that confidential papers carry. */
+@theme {
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #e3ece7;
+  --color-sheet: #ffffff;
+  --color-rule: #b4c8be;
+  --color-field: #6f8a7e; /* input borders: 3:1 or better on white */
+  --color-ink: #17332a;
+  --color-ink-muted: #4c665b;
+  --color-brand: #0e5f49;
+  --color-brand-dark: #0a4636;
+  --color-sulit: #b3201b;
+  --color-sulit-soft: #fcebea;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
