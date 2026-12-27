@@ -23,8 +23,10 @@ const AUTH_ERRORS: Record<string, string> = {
   email_not_confirmed: "Sahkan e-mel anda dahulu melalui pautan yang dihantar kepada anda.",
   user_already_exists: "E-mel ini sudah didaftarkan. Sila log masuk.",
   email_exists: "E-mel ini sudah didaftarkan. Sila log masuk.",
+  same_password: "Kata laluan baharu mesti berbeza daripada yang lama.",
   weak_password: "Kata laluan terlalu lemah. Gunakan kata laluan yang lebih panjang.",
   email_address_invalid: "Alamat e-mel ini tidak sah.",
+  email_address_not_authorized: "E-mel belum dapat dihantar ke alamat ini. Hubungi pihak pengurusan.",
   over_email_send_rate_limit: "Terlalu banyak e-mel dihantar. Cuba lagi sebentar nanti.",
   over_request_rate_limit: "Terlalu banyak percubaan. Cuba lagi sebentar nanti.",
 };

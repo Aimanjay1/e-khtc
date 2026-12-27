@@ -33,7 +33,7 @@ export default function LoginPage() {
 
   return (
     <Sheet narrow title="Log masuk">
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form method="post" onSubmit={handleSubmit} className="mt-6 space-y-5">
         <TextInput label="E-mel" name="email" type="email" autoComplete="email" required />
         <TextInput
           label="Kata laluan"
@@ -48,6 +48,11 @@ export default function LoginPage() {
         </Button>
       </form>
       <p className="mt-6">
+        <Link href="/lupa-kata-laluan" className={LINK}>
+          Lupa kata laluan?
+        </Link>
+      </p>
+      <p className="mt-3">
         Belum ada akaun?{" "}
         <Link href="/daftar" className={LINK}>
           Daftar

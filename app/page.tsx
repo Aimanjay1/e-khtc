@@ -5,6 +5,7 @@ const STEPS = [
   "Daftar akaun dengan e-mel anda.",
   "Isi semua ruangan dalam borang permohonan ahli.",
   "Hantar borang. Profil anda terus diwujudkan.",
+  "Semak kemas kini, markah dan yuran anda dalam profil.",
 ];
 
 export default function HomePage() {

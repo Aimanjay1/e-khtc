@@ -22,6 +22,7 @@ import {
   type Profile,
   type Values,
 } from "../_lib/fields";
+import { shrinkImage, useFileLinks } from "../_lib/files";
 import { supabase } from "../_lib/supabase";
 import { useRequireAccount } from "../_lib/useAccount";
 import { useProfile } from "../_lib/useProfile";
@@ -50,14 +51,17 @@ function ApplicationForm({
 }) {
   const router = useRouter();
   const [values, setValues] = useState<Values>(() =>
-    Object.fromEntries(FIELDS.map((field) => [field.name, profile?.[field.name] ?? ""])),
+    Object.fromEntries(FIELDS.map((field) => [field.name, String(profile?.[field.name] ?? "")])),
   );
+  const [photo, setPhoto] = useState<File | null>(null);
+  const hasPhoto = photo !== null || Boolean(profile?.photo_path);
   const [agreed, setAgreed] = useState(profile !== null);
   const [showErrors, setShowErrors] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const invalid = FIELDS.filter((field) => fieldError(field, values[field.name]));
+  const missing = invalid.length + (hasPhoto ? 0 : 1);
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -65,6 +69,10 @@ function ApplicationForm({
     setShowErrors(true);
     if (invalid.length > 0) {
       document.getElementById(invalid[0].name)?.focus();
+      return;
+    }
+    if (!hasPhoto) {
+      document.getElementById("photo")?.focus();
       return;
     }
     if (!agreed) {
@@ -76,7 +84,27 @@ function ApplicationForm({
     const row = Object.fromEntries(
       FIELDS.map((field) => [field.name, cleanValue(field, values[field.name])]),
     );
-    const { error } = await supabase.from("profiles").upsert({ ...row, user_id: userId, email });
+    const photo_path = `${userId}/photo`;
+    if (photo) {
+      const small = await shrinkImage(photo, 800);
+      const { error } = small
+        ? await supabase.storage.from("photos").upload(photo_path, small, { upsert: true })
+        : { error: true };
+      if (error) {
+        setBusy(false);
+        setError(
+          small
+            ? "Gambar tidak dapat dimuat naik. Semak internet anda dan cuba lagi."
+            : "Gambar ini tidak dapat dibuka. Pilih fail JPG atau PNG.",
+        );
+        return;
+      }
+    }
+
+    const profiles = supabase.from("profiles");
+    const { error } = profile
+      ? await profiles.update({ ...row, photo_path, email }).eq("user_id", userId)
+      : await profiles.insert({ ...row, photo_path, user_id: userId, email });
     if (error) {
       setBusy(false);
       // 23505: another profile already has this IC number.
@@ -100,9 +128,9 @@ function ApplicationForm({
           : "Semua ruangan wajib diisi. Profil anda diwujudkan sebaik sahaja borang yang lengkap dihantar."
       }
     >
-      <form onSubmit={handleSubmit} noValidate>
+      <form method="post" onSubmit={handleSubmit} noValidate>
         {SECTIONS.map((section) => (
-          <SheetSection key={section.title} title={section.title}>
+          <SheetSection key={section.title} title={section.title} hint={section.hint}>
             <div className="grid items-end gap-x-6 gap-y-5 sm:grid-cols-2">
               {section.fields.map((field) => (
                 <FormField
@@ -117,6 +145,15 @@ function ApplicationForm({
           </SheetSection>
         ))}
 
+        <SheetSection title="Gambar">
+          <PhotoField
+            photo={photo}
+            savedPath={profile?.photo_path ?? null}
+            showError={showErrors && !hasPhoto}
+            onChange={setPhoto}
+          />
+        </SheetSection>
+
         <SheetSection title="Pengakuan">
           <div className="space-y-5">
             <label className="flex items-start gap-3">
@@ -130,8 +167,9 @@ function ApplicationForm({
                 className="mt-0.5 size-5 shrink-0 accent-brand"
               />
               <span>
-                Saya mengaku maklumat ini benar dan bersetuju ia disimpan serta dilihat oleh pihak
-                pengurusan KHTC Kelantan.
+                Saya mengaku maklumat ini benar dan bersetuju ia disimpan secara sulit serta dilihat
+                oleh pihak pengurusan KHTC Kelantan untuk urusan keahlian, selaras dengan Akta
+                Perlindungan Data Peribadi 2010.
               </span>
             </label>
             {showErrors && !agreed && (
@@ -150,15 +188,67 @@ function ApplicationForm({
                 </Link>
               )}
               <p role="status" className="text-ink-muted">
-                {invalid.length === 0
+                {missing === 0
                   ? "Semua ruangan lengkap."
-                  : `${invalid.length} daripada ${FIELDS.length} ruangan belum lengkap.`}
+                  : `${missing} daripada ${FIELDS.length + 1} ruangan belum lengkap.`}
               </p>
             </div>
           </div>
         </SheetSection>
       </form>
     </Sheet>
+  );
+}
+
+function PhotoField({
+  photo,
+  savedPath,
+  showError,
+  onChange,
+}: {
+  photo: File | null;
+  savedPath: string | null;
+  showError: boolean;
+  onChange: (photo: File | null) => void;
+}) {
+  const saved = useFileLinks("photos", savedPath ? [savedPath] : []);
+  const [preview, setPreview] = useState<string | null>(null);
+  const shown = photo ? preview : savedPath && saved[savedPath];
+
+  return (
+    <div className="flex flex-wrap items-start gap-5">
+      {shown && (
+        // eslint-disable-next-line @next/next/no-img-element -- a private file, not a site image
+        <img src={shown} alt="Gambar anda" className="h-32 w-24 border border-rule object-cover" />
+      )}
+      <div className="min-w-0 flex-1 basis-60">
+        <label htmlFor="photo" className="font-bold">
+          Gambar berukuran pasport
+        </label>
+        <input
+          id="photo"
+          type="file"
+          accept="image/jpeg,image/png"
+          aria-invalid={showError}
+          aria-describedby={showError ? "photo-hint photo-error" : "photo-hint"}
+          onChange={(e) => {
+            const file = e.target.files?.[0] ?? null;
+            if (preview) URL.revokeObjectURL(preview);
+            setPreview(file && URL.createObjectURL(file));
+            onChange(file);
+          }}
+          className={`${INPUT} mt-1`}
+        />
+        <p id="photo-hint" className="mt-1 text-sm text-ink-muted">
+          Fail JPG atau PNG dengan latar belakang cerah
+        </p>
+        {showError && (
+          <p id="photo-error" className="mt-1 text-sm text-sulit">
+            Sila pilih gambar.
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -207,7 +297,9 @@ function FormField({
             {...shared}
             type={field.type ?? "text"}
             inputMode={field.digitsOnly && field.type !== "tel" ? "numeric" : undefined}
-            max={field.type === "date" ? today() : undefined}
+            min={field.min}
+            max={field.type === "date" ? today() : field.max}
+            step={field.type === "number" ? 0.1 : undefined}
             className={INPUT}
           />
         )}

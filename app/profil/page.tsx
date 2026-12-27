@@ -3,6 +3,7 @@
 import Link from "next/link";
 import ProfileDetails from "../_components/ProfileDetails";
 import { BUTTON, BUTTON_SECONDARY, Loading, Message, Sheet } from "../_components/ui";
+import { FIELDS } from "../_lib/fields";
 import { useRequireAccount } from "../_lib/useAccount";
 import { useProfile } from "../_lib/useProfile";
 
@@ -26,9 +27,16 @@ export default function MyProfilePage() {
       </Sheet>
     );
   }
+  // Questions added to the form after this profile was made.
+  const incomplete = !profile.photo_path || FIELDS.some((field) => profile[field.name] === null);
   return (
     <ProfileDetails profile={profile}>
-      <div className="mt-8 border-t border-rule pt-6">
+      <div className="mt-8 space-y-5 border-t border-rule pt-6">
+        {incomplete && (
+          <Message kind="info">
+            Borang ahli kini ada ruangan baharu. Kemas kini profil anda untuk melengkapkannya.
+          </Message>
+        )}
         <Link href="/permohonan" className={BUTTON_SECONDARY}>
           Kemas kini profil
         </Link>
